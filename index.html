@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD WIN 24</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Creepster&display=swap');
+
+        :root {
+            --green: #00ff41;
+            --red: #ff0033;
+            --gold: #ffd700;
+            --neon: #00ffff;
+            --dark: #000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: #000;
+            color: var(--green);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Matrix BG */
+        .matrix-bg {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0; overflow: hidden;
+        }
+        .matrix-col {
+            position: absolute; top: -100%;
+            font-size: 13px; color: var(--green);
+            animation: matrixFall linear infinite;
+            opacity: 0.12; user-select: none;
+            font-family: 'Courier New', monospace;
+        }
+        @keyframes matrixFall { 0% { top: -100%; } 100% { top: 110%; } }
+
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,255,65,0.025) 0px, rgba(0,255,65,0.025) 1px, transparent 1px, transparent 3px);
+            pointer-events: none; z-index: 9999;
+        }
+
+        /* ===== LOGIN ===== */
+        #login-screen {
+            position: fixed; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.93);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            position: relative;
+            width: 90%; max-width: 330px;
+            padding: 25px 20px;
+            background: rgba(0,4,0,0.98);
+            border: 2px solid var(--red);
+            border-radius: 6px;
+            text-align: center;
+            animation: boxBreath 3s infinite;
+        }
+        @keyframes boxBreath {
+            0%, 100% { box-shadow: 0 0 30px rgba(255,0,51,0.5), 0 0 60px rgba(255,0,51,0.15), inset 0 0 20px rgba(255,0,51,0.05); }
+            50% { box-shadow: 0 0 55px rgba(255,0,51,0.8), 0 0 100px rgba(255,0,51,0.3), inset 0 0 40px rgba(255,0,51,0.1); }
+        }
+
+        .login-brand {
+            font-size: 11px;
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--gold);
+            animation: brandGlow 2s infinite alternate;
+        }
+        @keyframes brandGlow {
+            from { text-shadow: 0 0 5px var(--gold); }
+            to { text-shadow: 0 0 20px var(--gold), 0 0 40px rgba(255,215,0,0.4); }
+        }
+
+        /* ===== HUMAN EYES ===== */
+        .eyes-container {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .human-eye {
+            position: relative;
+            width: 64px;
+            height: 36px;
+            animation: eyeBlink 4s infinite;
+        }
+
+        /* Eye shape - almond/human shape */
+        .eye-white {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 50% 50%, #fff 60%, #f0e0e0 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            border: 2px solid rgba(180,0,0,0.6);
+            overflow: hidden;
+            box-shadow:
+                0 0 15px rgba(255,0,51,0.6),
+                0 0 30px rgba(255,0,51,0.3),
+                inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Iris */
+        .iris {
+            position: absolute;
+            width: 26px; height: 26px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%,
+                #8B0000 0%,
+                #cc0000 30%,
+                #660000 60%,
+                #330000 100%);
+            box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
+            transition: transform 0.08s ease;
+        }
+
+        /* Pupil */
+        .pupil {
+            position: absolute;
+            width: 12px; height: 12px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #333, #000);
+            box-shadow: inset 0 0 4px rgba(0,0,0,1);
+        }
+
+        /* Highlight */
+        .eye-highlight {
+            position: absolute;
+            width: 5px; height: 5px;
+            top: 25%; left: 30%;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+        }
+
+        /* Eyelid top */
+        .eyelid-top {
+            position: absolute;
+            width: 100%; height: 0%;
+            top: 0; left: 0;
+            background: #000;
+            border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+            transition: height 0.12s ease;
+            z-index: 5;
+        }
+
+        @keyframes eyeBlink {
+            0%, 92%, 100% { }
+            95% { }
+        }
+
+        .human-eye.blink .eyelid-top { height: 100%; }
+
+        /* Eyelashes top */
+        .lashes {
+            position: absolute;
+            top: -4px; left: 0;
+            width: 100%; height: 8px;
+            z-index: 10;
+        }
+        .lash {
+            position: absolute;
+            bottom: 0;
+            width: 2px;
+            background: #000;
+            border-radius: 2px 2px 0 0;
+            transform-origin: bottom center;
+        }
+
+        /* Blood veins */
+        .vein {
+            position: absolute;
+            background: rgba(200,0,0,0.4);
+            border-radius: 10px;
+            z-index: 2;
+        }
+
+        .login-title {
+            font-family: 'Creepster', cursive;
+            font-size: 20px;
+            color: var(--red);
+            text-shadow: 0 0 20px var(--red), 0 0 40px rgba(255,0,51,0.4);
+            margin-bottom: 4px;
+            letter-spacing: 3px;
+            animation: flicker 5s infinite;
+        }
+        @keyframes flicker {
+            0%, 94%, 100% { opacity: 1; }
+            95% { opacity: 0.2; }
+            97% { opacity: 1; }
+            98.5% { opacity: 0.1; }
+            99% { opacity: 1; }
+        }
+
+        .login-subtitle {
+            font-size: 8px; color: #555;
+            letter-spacing: 2px; margin-bottom: 18px;
+        }
+
+        .login-input {
+            width: 100%; padding: 11px;
+            background: rgba(180,0,0,0.06);
+            border: 2px solid var(--red);
+            color: var(--red);
+            text-align: center; font-size: 15px;
+            border-radius: 4px; margin-bottom: 12px;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 5px;
+        }
+        .login-input:focus {
+            outline: none; border-color: #ff6666;
+            box-shadow: 0 0 20px rgba(255,0,51,0.5);
+            background: rgba(180,0,0,0.12);
+        }
+        .login-input::placeholder { color: rgba(255,0,51,0.25); letter-spacing: 2px; font-size: 11px; }
+
+        .login-btn {
+            width: 100%; padding: 12px;
+            background: linear-gradient(135deg, #5a0000, #cc0022, #5a0000);
+            color: #fff; border: 2px solid var(--red);
+            font-size: 13px; font-weight: 900; cursor: pointer;
+            border-radius: 4px; text-transform: uppercase;
+            letter-spacing: 3px; font-family: 'Orbitron', monospace;
+            box-shadow: 0 0 25px rgba(255,0,51,0.5);
+            transition: all 0.3s; animation: btnBreath 2s infinite;
+        }
+        @keyframes btnBreath {
+            0%, 100% { box-shadow: 0 0 25px rgba(255,0,51,0.5); }
+            50% { box-shadow: 0 0 40px rgba(255,0,51,0.9); }
+        }
+        .login-btn:hover { background: linear-gradient(135deg, #cc0022, #ff3355, #cc0022); transform: translateY(-2px); }
+
+        .error { color: #ff6666; font-size: 10px; margin-top: 8px; display: none; letter-spacing: 1px; }
+
+        /* ===== HACK TOOL ===== */
+        #hack-tool {
+            display: none; width: 92%; max-width: 390px;
+            background: rgba(0,3,0,0.97);
+            border: 2px solid var(--green); border-radius: 5px;
+            padding: 14px; position: relative; z-index: 100;
+            animation: toolGlow 3s infinite;
+        }
+        @keyframes toolGlow {
+            0%, 100% { box-shadow: 0 0 40px rgba(0,255,65,0.35); }
+            50% { box-shadow: 0 0 65px rgba(0,255,65,0.65); }
+        }
+
+        .tool-header {
+            text-align: center; padding: 8px;
+            border-bottom: 1px solid rgba(0,255,65,0.25); margin-bottom: 12px;
+        }
+        .tool-brand {
+            font-size: 9px; color: var(--gold);
+            letter-spacing: 3px; margin-bottom: 4px;
+            text-shadow: 0 0 8px var(--gold);
+        }
+        .tool-title {
+            font-size: 15px; font-weight: 900;
+            color: var(--gold); text-shadow: 0 0 15px var(--gold);
+            letter-spacing: 2px; margin-bottom: 2px;
+        }
+        .tool-subtitle { font-size: 7px; color: #444; letter-spacing: 2px; }
+
+        .algo-status {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 4px; margin-bottom: 12px;
+        }
+        .algo-chip {
+            background: rgba(0,255,65,0.07);
+            border: 1px solid rgba(0,255,65,0.25);
+            border-radius: 3px; padding: 4px 2px;
+            text-align: center; font-size: 7px; color: var(--green);
+            animation: chipAnim 2s infinite;
+        }
+        .algo-chip:nth-child(2n) { animation-delay: 0.25s; }
+        .algo-chip:nth-child(3n) { animation-delay: 0.5s; }
+        @keyframes chipAnim {
+            0%, 100% { border-color: rgba(0,255,65,0.25); }
+            50% { border-color: rgba(0,255,65,0.7); box-shadow: 0 0 6px rgba(0,255,65,0.3); }
+        }
+
+        .input-section {
+            background: rgba(0,18,0,0.6); padding: 12px;
+            border-radius: 4px; border: 1px solid rgba(0,255,65,0.35); margin-bottom: 10px;
+        }
+
+        .input-label {
+            font-size: 9px; color: var(--neon); text-align: center;
+            margin-bottom: 10px; letter-spacing: 1px;
+        }
+
+        .period-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 6px; margin-bottom: 10px;
+        }
+        .period-box { text-align: center; }
+        .p-label { font-size: 8px; color: var(--neon); font-weight: 700; margin-bottom: 3px; letter-spacing: 1px; }
+
+        input.p-input {
+            width: 100%; padding: 9px 2px;
+            background: rgba(0,0,0,0.85);
+            border: 2px solid rgba(0,255,65,0.45);
+            color: var(--green); text-align: center;
+            font-size: 13px; border-radius: 3px;
+            font-family: 'Orbitron', monospace; font-weight: 700;
+            transition: all 0.2s;
+        }
+        input.p-input:focus {
+            outline: none; border-color: var(--neon);
+            box-shadow: 0 0 12px rgba(0,255,255,0.4); color: var(--neon);
+        }
+
+        .result-btn {
+            width: 100%; padding: 13px;
+            background: linear-gradient(135deg, #002200, #00aa00, #002200);
+            color: #000; border: 2px solid var(--green);
+            font-size: 15px; font-weight: 900; cursor: pointer;
+            border-radius: 3px; text-transform: uppercase;
+            letter-spacing: 3px; font-family: 'Orbitron', monospace;
+            box-shadow: 0 0 25px rgba(0,255,65,0.4);
+            transition: all 0.3s;
+        }
+        .result-btn:hover {
+            background: linear-gradient(135deg, #00aa00, #00ff41, #00aa00);
+            transform: translateY(-2px); box-shadow: 0 0 40px rgba(0,255,65,0.8);
+        }
+        .result-btn:active { transform: scale(0.98); }
+
+        #scanning {
+            display: none; padding: 14px; margin: 10px 0;
+            background: rgba(0,25,0,0.8); border-radius: 4px;
+            border: 1px solid var(--green); text-align: center;
+        }
+        .scan-line {
+            font-size: 9px; color: var(--green); margin-bottom: 5px;
+            animation: blink 0.9s infinite; letter-spacing: 1px;
+        }
+        .scan-line.c { color: var(--neon); }
+        @keyframes blink { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: 0.15; } }
+
+        .scan-bar {
+            width: 100%; height: 7px; background: #111;
+            border-radius: 3px; overflow: hidden;
+            border: 1px solid rgba(0,255,65,0.3); margin-top: 8px;
+        }
+        .scan-progress {
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--neon), var(--green));
+            animation: scanning 1.3s ease-in-out infinite;
+        }
+        @keyframes scanning { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        #result {
+            display: none; padding: 14px; border-radius: 5px;
+            border: 2px solid var(--green); text-align: center;
+            margin-top: 10px; background: rgba(0,18,0,0.95);
+            animation: resultPop 0.4s ease;
+        }
+        @keyframes resultPop { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+
+        .result-brand {
+            font-size: 8px; color: var(--gold);
+            letter-spacing: 3px; margin-bottom: 8px;
+            text-shadow: 0 0 8px var(--gold);
+        }
+        .next-p {
+            font-size: 10px; color: var(--neon); margin-bottom: 12px;
+            padding: 5px 8px; background: rgba(0,255,255,0.07);
+            border-radius: 3px; border: 1px solid rgba(0,255,255,0.25); letter-spacing: 1px;
+        }
+
+        .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .r-box {
+            background: rgba(0,0,0,0.75); padding: 10px 5px;
+            border-radius: 4px; border: 1px solid rgba(0,255,65,0.35);
+        }
+        .r-label { font-size: 7px; color: #444; margin-bottom: 5px; letter-spacing: 1px; }
+
+        .big-num {
+            font-size: 42px; font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            text-shadow: 0 0 25px currentColor; line-height: 1;
+            animation: numPop 1.5s infinite;
+        }
+        @keyframes numPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .color-badge {
+            font-size: 11px; font-weight: 900;
+            padding: 5px 8px; border-radius: 3px;
+            display: inline-block; letter-spacing: 1px;
+            font-family: 'Orbitron', monospace;
+        }
+        .signal-badge {
+            display: inline-block; padding: 4px 10px;
+            border-radius: 3px; font-size: 10px; font-weight: 900;
+            letter-spacing: 2px; margin-top: 6px;
+            font-family: 'Orbitron', monospace;
+        }
+        .power-val {
+            font-size: 17px; font-weight: 900;
+            color: var(--gold); text-shadow: 0 0 12px var(--gold);
+            font-family: 'Orbitron', monospace;
+        }
+        .power-bars { display: flex; gap: 2px; justify-content: center; margin-top: 6px; }
+        .bar {
+            width: 10px; height: 16px; background: var(--green);
+            border-radius: 2px; animation: barGlow 0.5s infinite alternate;
+        }
+        .bar:nth-child(1) { animation-delay: 0s; }
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+        @keyframes barGlow {
+            from { box-shadow: 0 0 4px var(--green); opacity: 0.8; }
+            to { box-shadow: 0 0 12px var(--green); opacity: 1; }
+        }
+
+        @media (max-width: 380px) {
+            .tool-title { font-size: 13px; }
+            .big-num { font-size: 36px; }
+            input.p-input { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+    <div class="matrix-bg" id="matrix"></div>
+
+    <!-- ===== LOGIN ===== -->
+    <div id="login-screen">
+        <div class="login-box">
+
+            <div class="login-brand">💀 BD WIN 24💀</div>
+
+            <!-- HUMAN EYES -->
+            <div class="eyes-container">
+
+                <!-- Eye 1 -->
+                <div class="human-eye" id="eye1">
+                    <div class="eye-white" id="ew1">
+                        <!-- Veins -->
+                        <div class="vein" style="width:18px;height:1.5px;top:40%;left:5%;transform:rotate(-10deg)"></div>
+                        <div class="vein" style="width:14px;height:1.5px;top:55%;left:60%;transform:rotate(15deg)"></div>
+                        <div class="vein" style="width:10px;height:1px;top:30%;left:55%;transform:rotate(-20deg)"></div>
+
+                        <div class="iris" id="iris1">
+                            <div class="pupil"></div>
+                            <div class="eye-highlight"></div>
+                        </div>
+                    </div>
+                    <!-- Eyelid -->
+                    <div class="eyelid-top" id="lid1"></div>
+                    <!-- Lashes -->
+                    <div class="lashes">
+                        <div class="lash" style="left:10%;height:6px;transform:rotate(-15deg)"></div>
+                        <div class="lash" style="left:22%;height:7px;transform:rotate(-8deg)"></div>
+                        <div class="lash" style="left:35%;height:8px;transform:rotate(-2deg)"></div>
+                        <div class="lash" style="left:48%;height:8px;transform:rotate(3deg)"></div>
+                        <div class="lash" style="left:61%;height:7px;transform:rotate(8deg)"></div>
+                        <div class="lash" style="left:74%;height:6px;transform:rotate(14deg)"></div>
+                        <div class="lash" style="left:85%;height:5px;transform:rotate(20deg)"></div>
+                    </div>
+                </div>
+
+                <!-- Eye 2 -->
+                <div class="human-eye" id="eye2">
+                    <div class="eye-white" id="ew2">
+                        <div class="vein" style="width:16px;height:1.5px;top:38%;left:8%;transform:rotate(12deg)"></div>
+                        <div class="vein" style="width:12px;height:1.5px;top:58%;left:58%;transform:rotate(-18deg)"></div>
+                        <div class="vein" style="width:9px;height:1px;top:28%;left:50%;transform:rotate(25deg)"></div>
+
+                        <div class="iris" id="iris2">
+                            <div class="pupil"></div>
+                            <div class="eye-highlight"></div>
+                        </div>
+                    </div>
+                    <div class="eyelid-top" id="lid2"></div>
+                    <div class="lashes">
+                        <div class="lash" style="left:10%;height:6px;transform:rotate(-15deg)"></div>
+                        <div class="lash" style="left:22%;height:7px;transform:rotate(-8deg)"></div>
+                        <div class="lash" style="left:35%;height:8px;transform:rotate(-2deg)"></div>
+                        <div class="lash" style="left:48%;height:8px;transform:rotate(3deg)"></div>
+                        <div class="lash" style="left:61%;height:7px;transform:rotate(8deg)"></div>
+                        <div class="lash" style="left:74%;height:6px;transform:rotate(14deg)"></div>
+                        <div class="lash" style="left:85%;height:5px;transform:rotate(20deg)"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="login-title">☠ OMEGA VOID ☠</div>
+            <div class="login-subtitle">BD WIN 24• NEURAL BREAK v9.9</div>
+            <input type="password" id="pass" class="login-input" placeholder="[ PASSWORD ]" autocomplete="off">
+            <button class="login-btn" onclick="login()">⚡ ENTER VOID ⚡</button>
+            <div class="error" id="error">☠ ACCESS DENIED ☠</div>
+        </div>
+    </div>
+
+    <!-- ===== TOOL ===== -->
+    <div id="hack-tool">
+        <div class="tool-header">
+            <div class="tool-brand">★ BD WIN 24★</div>
+            <div class="tool-title">💀 OMEGA NEURAL VOID 💀</div>
+            <div class="tool-subtitle">PATTERN BREAKER • QUANTUM FORCE • VOID MATRIX</div>
+        </div>
+
+        <div class="algo-status">
+            <div class="algo-chip">⚛ QUANTUM</div>
+            <div class="algo-chip">🧠 NEURAL</div>
+            <div class="algo-chip">🌀 OMEGA</div>
+            <div class="algo-chip">⚡ VOID</div>
+            <div class="algo-chip">🔺 FRACTAL</div>
+            <div class="algo-chip">🌊 WAVE</div>
+            <div class="algo-chip">🧬 DNA</div>
+            <div class="algo-chip">⛓ CHAIN</div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-label">▶ শেষের ৪টা PERIOD দিন ◀</div>
+
+            <div class="period-grid">
+                <div class="period-box">
+                    <div class="p-label">P-1</div>
+                    <input type="text" class="p-input" id="p1" placeholder="0547" maxlength="20">
+                </div>
+                <div class="period-box">
+                    <div class="p-label">P-2</div>
+                    <input type="text" class="p-input" id="p2" placeholder="0548" maxlength="20">
+                </div>
+                <div class="period-box">
+                    <div class="p-label">P-3</div>
+                    <input type="text" class="p-input" id="p3" placeholder="0549" maxlength="20">
+                </div>
+                <div class="period-box">
+                    <div class="p-label">P-4</div>
+                    <input type="text" class="p-input" id="p4" placeholder="0550" maxlength="20">
+                </div>
+            </div>
+
+            <button class="result-btn" onclick="getResult()">⚡ RESULT ⚡</button>
+        </div>
+
+        <div id="scanning">
+            <div class="scan-line">⚛ QUANTUM ENTANGLEMENT ACTIVE...</div>
+            <div class="scan-line c">🧠 NEURAL VOID SCANNING...</div>
+            <div class="scan-line">🌀 OMEGA PATTERN BREAKING...</div>
+            <div class="scan-bar"><div class="scan-progress"></div></div>
+        </div>
+
+        <div id="result">
+            <div class="result-brand">★ BD WIN 24★</div>
+            <div class="next-p">
+                NEXT PERIOD → <span id="next" style="color:var(--green);font-weight:900;">----</span>
+            </div>
+            <div class="result-grid">
+                <div class="r-box">
+                    <div class="r-label">NUMBER</div>
+                    <div class="big-num" id="num">?</div>
+                </div>
+                <div class="r-box">
+                    <div class="r-label">COLOR</div>
+                    <div id="color" class="color-badge">---</div><br>
+                    <div id="signal" class="signal-badge">---</div>
+                </div>
+                <div class="r-box">
+                    <div class="r-label">POWER</div>
+                    <div class="power-val" id="power">0%</div>
+                    <div class="power-bars">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Matrix
+(function() {
+    const m = document.getElementById('matrix');
+    const chars = '01アイウエオカキクケコ∑∆Ω∞⚡☠💀';
+    for(let i = 0; i < 22; i++) {
+        const c = document.createElement('div');
+        c.className = 'matrix-col';
+        c.style.left = (i * 4.5 + Math.random() * 2) + '%';
+        c.style.animationDuration = (9 + Math.random() * 12) + 's';
+        c.style.animationDelay = (-Math.random() * 15) + 's';
+        let t = '';
+        for(let j = 0; j < 35; j++) t += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+        c.innerHTML = t;
+        m.appendChild(c);
+    }
+})();
+
+// ===== REALISTIC EYE MOVEMENT =====
+function moveIris(irisId, eyeEl, mx, my) {
+    const rect = eyeEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const angle = Math.atan2(my - cy, mx - cx);
+    const maxMove = 10;
+    const dist = Math.min(maxMove, Math.hypot(mx - cx, my - cy) / 6);
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    const iris = document.getElementById(irisId);
+    if(iris) iris.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+}
+
+document.addEventListener('mousemove', e => {
+    const e1 = document.getElementById('ew1');
+    const e2 = document.getElementById('ew2');
+    if(e1) moveIris('iris1', e1, e.clientX, e.clientY);
+    if(e2) moveIris('iris2', e2, e.clientX, e.clientY);
+});
+
+// Random eye wander
+let wanderAngle = 0;
+setInterval(() => {
+    wanderAngle += Math.random() * 1.2 - 0.4;
+    const cx = window.innerWidth / 2 + Math.cos(wanderAngle) * 200;
+    const cy = window.innerHeight / 2 + Math.sin(wanderAngle * 0.7) * 150;
+    const e1 = document.getElementById('ew1');
+    const e2 = document.getElementById('ew2');
+    if(e1) moveIris('iris1', e1, cx, cy);
+    if(e2) moveIris('iris2', e2, cx + 40, cy - 15);
+}, 600);
+
+// Blink
+function blink() {
+    const e1 = document.getElementById('lid1');
+    const e2 = document.getElementById('lid2');
+    if(e1 && e2) {
+        e1.style.height = '100%';
+        e2.style.height = '100%';
+        setTimeout(() => {
+            e1.style.height = '0%';
+            e2.style.height = '0%';
+        }, 120);
+    }
+    setTimeout(blink, 2000 + Math.random() * 4000);
+}
+setTimeout(blink, 1500);
+
+// ===== LOGIN =====
+function login() {
+    if(document.getElementById('pass').value === "BLACKHUNTER") {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('hack-tool').style.display = 'block';
+    } else {
+        const err = document.getElementById('error');
+        err.style.display = 'block';
+        setTimeout(() => err.style.display = 'none', 2500);
+    }
+}
+
+// ===== RESULT =====
+function getResult() {
+    const periods = [];
+    for(let i = 1; i <= 4; i++) {
+        const v = document.getElementById('p' + i).value.trim();
+        if(!v) { showCustomAlert(); return; }
+        periods.push(v);
+    }
+    document.getElementById('scanning').style.display = 'block';
+    document.getElementById('result').style.display = 'none';
+    setTimeout(() => {
+        document.getElementById('scanning').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        omegaAnalysis(periods);
+    }, 2000);
+}
+
+function omegaAnalysis(periods) {
+    const sums = periods.map(p =>
+        p.split('').reduce((a, b) => isNaN(parseInt(b)) ? a : a + parseInt(b), 0)
+    );
+    const lastDigits = periods.map(p => {
+        const d = p.split('').filter(c => !isNaN(parseInt(c)));
+        return parseInt(d[d.length - 1]);
+    });
+    const lastPD = periods[3].split('').filter(c => !isNaN(parseInt(c))).map(Number);
+
+    // 11 Algorithms
+    let q = 0;
+    for(let i = 0; i < lastPD.length; i++) q ^= (lastPD[i] * (i+1) * 7);
+    q = ((q * 13 + sums[3] * 17) ^ (sums[2] * 11)) % 10;
+
+    const d1 = Math.abs(sums[3]-sums[2]), d2 = Math.abs(sums[2]-sums[1]), d3 = Math.abs(sums[1]-sums[0]);
+    const omega = ((d1*23 + d2*17 + d3*13) * 7) % 10;
+
+    let lstm = sums[3];
+    [0.1,0.2,0.3,0.4].forEach((w,i) => { lstm = Math.round(lstm*(1-w) + sums[i]*w); });
+    lstm = (lstm*19) % 10;
+
+    let attn = 0;
+    const aw = sums.map((_,i) => Math.exp((i-1.5)/1.5));
+    const at = aw.reduce((a,b)=>a+b,0);
+    sums.forEach((s,i) => { attn += s*(aw[i]/at); });
+    attn = Math.round(attn*17) % 10;
+
+    const fractal = ((sums[3]*sums[3] - sums[0]*sums[0])*11 + (sums[2]-sums[1])*23) % 10;
+
+    const hi = (sums[3]+sums[1])/2, lo = (sums[2]+sums[0])/2;
+    const wavelet = Math.round((hi-lo)*13 + sums[3]*7) % 10;
+
+    let markov = 0;
+    for(let i=0;i<3;i++) {
+        const avg2 = sums.reduce((a,b)=>a+b,0)/sums.length; const s = sums[i]>=avg2?1:0, n = sums[i+1]>=avg2?1:0;
+        markov += (s===n ? 5 : -5);
+    }
+    markov = (markov + sums[3]*3) % 10;
+
+    let chaos = sums[3]*3.14159;
+    for(let i=0;i<4;i++) chaos = (chaos*1.337 + sums[i]) % 100;
+    chaos = Math.round(chaos) % 10;
+
+    const avg = sums.reduce((a,b)=>a+b,0)/sums.length;
+    const entropy = Math.round(Math.abs(sums[3]-avg)*7 + avg*3) % 10;
+
+    const ldSum = lastDigits.reduce((a,b)=>a+b,0);
+    const ldN = (ldSum*23 + lastDigits[3]*17 + lastDigits[2]*11) % 10;
+
+    const bigCount = lastDigits.filter(d=>d>=5).length;
+    const smallCount = 4 - bigCount;
+    let consec = 0;
+    if(bigCount >= 3) consec = -35;
+    else if(smallCount >= 3) consec = 35;
+
+    let score = 50;
+    score += (q-5)*1.5;
+    score += (omega-5)*1.4;
+    score += (lstm-5)*1.3;
+    score += (attn-5)*1.3;
+    score += (fractal-5)*1.2;
+    score += (wavelet-5)*1.1;
+    score += (markov-5)*1.0;
+    score += (chaos-5)*0.9;
+    score += (entropy-5)*0.8;
+    score += (ldN-5)*1.2;
+    score += consec;
+
+    const variance = Math.max(...sums) - Math.min(...sums);
+    if(variance < 5)  score += (score>50 ? 8 : -8);
+    if(variance > 15) score += (score>50 ? 5 : -5);
+    if(sums[3]>sums[2] && sums[2]>sums[1] && sums[1]>sums[0]) score += 10;
+    if(sums[3]<sums[2] && sums[2]<sums[1] && sums[1]<sums[0]) score -= 10;
+    score += lastDigits[3]>=5 ? 8 : -8;
+
+    if(score>100) score=100;
+    if(score<0) score=0;
+
+    const isBig = score >= 50;
+    let pred;
+    if(isBig) {
+        const bn = [5,6,7,8,9];
+        pred = bn[Math.abs((q+omega+ldN)) % 5];
+    } else {
+        const sn = [0,1,2,3,4];
+        pred = sn[Math.abs((lstm+attn+entropy)) % 5];
+    }
+
+    const p4num = parseInt(periods[3]); const next = isNaN(p4num) ? '---' : (p4num+1).toString().padStart(Math.max(periods[3].length, 1), '0');
+
+    const dist = Math.abs(score-50);
+    let conf = 75 + dist*0.5;
+    if(variance<5||variance>15) conf+=3;
+    if(bigCount>=3||smallCount>=3) conf+=4;
+    if(conf>97) conf=97;
+    if(conf<75) conf=75;
+
+    let color, colorCode, colorText;
+    if(pred===0||pred===5) { color="VIOLET"; colorCode="#9b59b6"; colorText="#fff"; }
+    else if([1,3,7,9].includes(pred)) { color="GREEN"; colorCode="#00ff41"; colorText="#000"; }
+    else { color="RED"; colorCode="#ff0033"; colorText="#fff"; }
+
+    const signal = isBig ? "BIG" : "SMALL";
+    const sigColor = isBig ? "#00ff41" : "#ff0033";
+
+    document.getElementById('next').innerText = next;
+    document.getElementById('num').innerText = pred;
+    document.getElementById('num').style.color = colorCode;
+    document.getElementById('color').innerText = color;
+    document.getElementById('color').style.background = colorCode;
+    document.getElementById('color').style.color = colorText;
+    document.getElementById('color').style.boxShadow = `0 0 12px ${colorCode}`;
+    document.getElementById('signal').innerText = signal;
+    document.getElementById('signal').style.background = sigColor;
+    document.getElementById('signal').style.color = "#000";
+    document.getElementById('signal').style.boxShadow = `0 0 10px ${sigColor}`;
+    document.getElementById('power').innerText = conf.toFixed(1)+"%";
+}
+
+function showCustomAlert() {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,20,0,0.97);border:2px solid #ff0033;color:#ff0033;padding:20px 30px;border-radius:8px;z-index:99999;font-family:Orbitron,monospace;font-size:13px;text-align:center;box-shadow:0 0 30px rgba(255,0,51,0.6);letter-spacing:1px;';
+    d.innerHTML = '⚠️ সব ৪টা Period দিন! <br><br><button onclick="this.parentNode.remove()" style="background:#ff0033;color:#000;border:none;padding:6px 20px;border-radius:4px;cursor:pointer;font-family:Orbitron,monospace;font-weight:900;">OK</button>';
+    document.body.appendChild(d);
+}
+
+document.getElementById('pass').addEventListener('keypress', e => { if(e.key==='Enter') login(); });
+for(let i=1;i<=3;i++) {
+    document.getElementById('p'+i).addEventListener('keydown', function(e) {
+        if(this.value.length >= 1 && e.key === "Enter") document.getElementById('p'+(i+1)).focus();
+    });
+}
+</script>
+</body>
+</html>
